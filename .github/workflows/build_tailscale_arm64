@@ -1,0 +1,48 @@
+name: Build Tailscale arm64
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Tailscale 源码仓库"
+        default: "https://github.com/tailscale/tailscale"
+        type: string
+      ref:
+        description: "分支/tag，例如 v1.76.0"
+        default: "main"
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.inputs.repo }}
+          ref: ${{ github.event.inputs.ref }}
+          path: src
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Build tailscaled + cli combined
+        working-directory: src
+        env:
+          GOOS: linux
+          GOARCH: arm64
+          CGO_ENABLED: 0
+        run: |
+          go build \
+            -tags ts_include_cli \
+            -ldflags "-s -w" \
+            -o ../tailscale.combined \
+            ./cmd/tailscaled
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tailscale-arm64
+          path: tailscale.combined
