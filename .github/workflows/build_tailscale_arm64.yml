@@ -31,9 +31,6 @@ jobs:
           GOARCH: arm64
           CGO_ENABLED: 0
         run: |
-          if [ -n "${{ github.event.inputs.goproxy }}" ]; then
-            export GOPROXY="${{ github.event.inputs.goproxy }}"
-          fi
           go build \
             -tags ts_include_cli \
             -ldflags "-s -w" \
