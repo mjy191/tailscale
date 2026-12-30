@@ -3,12 +3,8 @@ name: Build Tailscale arm64
 on:
   workflow_dispatch:
     inputs:
-      repo:
-        description: "Tailscale 源码仓库"
-        default: "https://github.com/tailscale/tailscale"
-        type: string
       ref:
-        description: "分支/tag，例如 v1.76.0"
+        description: "分支/tag，例如 v1.106.7"
         default: "main"
         type: string
 
@@ -19,7 +15,7 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.event.inputs.repo }}
+          repository: tailscale/tailscale
           ref: ${{ github.event.inputs.ref }}
           path: src
 
@@ -35,6 +31,9 @@ jobs:
           GOARCH: arm64
           CGO_ENABLED: 0
         run: |
+          if [ -n "${{ github.event.inputs.goproxy }}" ]; then
+            export GOPROXY="${{ github.event.inputs.goproxy }}"
+          fi
           go build \
             -tags ts_include_cli \
             -ldflags "-s -w" \
